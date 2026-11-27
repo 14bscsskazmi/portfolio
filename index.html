@@ -17,447 +17,205 @@
 <meta name="description" content="Syed Salman Haider Kazmi, Full-Stack Entwickler in Nürnberg. React, TypeScript, Django, Node.js, n8n und KI-Agenten.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-/* Layout: dark "control room" for one engineer. Hero = live system map on canvas (data packets moving between portals, API, DB, agents).
-   Work = tabbed case-study switcher with animated pipelines. Skills = clickable explorer that shows where each tool was used. */
+/* Layout: one screen of bento tiles. Every project tile runs a tiny live demo of what the product does; click a tile for the full story. */
 :root{
-  --bg:#0a0e17; --bg2:#0f1522; --panel:#131a2a; --line:#22304a; --ink:#e9eef8; --muted:#8e9bb3;
-  --accent:#7c93ff; --accent2:#ffb454; --glow:rgba(124,147,255,.18);
-  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
-  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-  color-scheme:dark;
+  --bg:#e7e9e2; --tile:#fbfbf8; --ink:#16171a; --muted:#686c73; --line:#d6d9cf;
+  --violet:#6a3cff; --lime:#c4f04a; --coral:#ff6a4d; --sky:#43b3ff; --dark:#16171a;
+  --disp:'Schibsted Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);margin:0;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:56px 56px;opacity:.22;mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 70%)}
-.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-a{color:var(--accent);text-underline-offset:3px}
-a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
-h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.015em}
-.label{font:500 12px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent2)}
+html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+.grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(190px,auto);grid-auto-flow:dense;gap:14px}
+.t{background:var(--tile);border-radius:26px;padding:20px;position:relative;overflow:hidden;min-width:0;border:1px solid var(--line);
+  animation:in .7s cubic-bezier(.2,.9,.1,1) both;animation-delay:calc(var(--i)*60ms);transition:transform .35s cubic-bezier(.2,.9,.1,1),box-shadow .35s}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.t.click{cursor:pointer}
+.t.click:hover{transform:translateY(-5px) rotate(-.4deg);box-shadow:0 22px 40px -24px #0005}
+.k{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.t h3{font:800 22px/1.1 var(--disp);margin:6px 0 4px;letter-spacing:-.01em}
+.t p{margin:0;color:var(--muted);font-size:14px}
+.open{position:absolute;right:16px;bottom:16px;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 18px var(--body);transition:transform .3s}
+.t.click:hover .open{transform:rotate(-45deg)}
+.dk{background:var(--dark);color:#f2f3ee;border-color:var(--dark)} .dk p,.dk .k{color:#a6aab0}
+.vi{background:var(--violet);color:#fff;border-color:var(--violet)} .vi p,.vi .k{color:#dcd2ff}
+.li{background:var(--lime);border-color:var(--lime)} .li p,.li .k{color:#3d4a12}
 
-/* nav */
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
-nav.scrolled{border-bottom-color:var(--line)}
-nav .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:16px;flex-wrap:wrap}
-.mark{font:800 19px var(--display);color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
-.mark img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--accent)}
-.mark i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:700 13px var(--mono);font-style:normal;background:var(--accent);color:var(--bg)}
-.navr{display:flex;align-items:center;gap:22px}
-.lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;font:500 12px var(--mono)}
-.lang a{padding:5px 9px;color:var(--muted);text-decoration:none}
-.lang a:hover{color:var(--ink)}
-.lang a[aria-current="true"]{background:var(--accent);color:#0a0e17}
-nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
-nav ul a{color:var(--muted);text-decoration:none;font-size:14px;position:relative}
-nav ul a::after{content:"";position:absolute;left:0;right:100%;bottom:-4px;height:2px;background:var(--accent);transition:right .25s}
-nav ul a:hover{color:var(--ink)} nav ul a:hover::after{right:0}
+/* intro */
+.intro{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.intro .top{display:flex;align-items:center;gap:14px}
+.intro img{width:78px;height:78px;border-radius:22px;object-fit:cover;transition:border-radius .4s,transform .4s;cursor:zoom-in}
+.intro img:hover{border-radius:50%;transform:rotate(-6deg) scale(1.05)}
+.avail{display:inline-flex;align-items:center;gap:8px;font:500 13px var(--body);padding:6px 12px;border-radius:999px;background:#eef6dc;color:#36500a}
+.avail b{width:8px;height:8px;border-radius:50%;background:#4caf1a;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #4caf1a88}100%{box-shadow:0 0 0 10px #4caf1a00}}
+.intro h1{font:900 clamp(40px,5.6vw,76px)/.95 var(--disp);letter-spacing:-.035em;margin:0}
+.intro h1 .rot{display:inline-block;color:var(--violet);min-width:1ch}
+.intro .lead{font-size:17px;color:var(--muted);max-width:44ch}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 14px var(--body);padding:11px 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none;cursor:pointer;display:inline-block;transition:transform .15s}
+.btn.pri{background:var(--ink);color:#fff}
 
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:56px 40px}
-.who{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.avatar{position:relative;width:92px;height:92px;border-radius:50%;padding:3px;background:conic-gradient(from 0deg,var(--accent),var(--accent2),var(--accent));flex:none;animation:spin 8s linear infinite}
-.avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--bg);animation:spin 8s linear infinite reverse}
-.avatar{border:0;cursor:zoom-in}
-.avatar:hover{transform:scale(1.05)}
-.avatar:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-dialog#photo-dlg{padding:0;border:1px solid var(--line);border-radius:20px;background:var(--bg2);max-width:min(560px,92vw);width:100%;overflow:visible}
-dialog#photo-dlg img{display:block;width:100%;height:auto;border-radius:20px}
-dialog#photo-dlg::backdrop{background:rgba(5,8,14,.82);backdrop-filter:blur(6px)}
-dialog#photo-dlg[open]{animation:panelIn .35s cubic-bezier(.2,.7,.2,1)}
-.dlg-close{position:absolute;top:-14px;right:-14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
-.dlg-close:hover{border-color:var(--accent)}
-@keyframes spin{to{transform:rotate(360deg)}}
-.status{display:inline-flex;align-items:center;gap:10px;font:500 13px var(--mono);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;background:var(--bg2)}
-.status b{width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:ping 2s infinite}
-@keyframes ping{70%{box-shadow:0 0 0 8px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
-.hero h1{font-size:clamp(42px,6.4vw,78px);font-weight:800;line-height:1;margin-top:22px}
-.hero h1 .grad{background:linear-gradient(100deg,var(--accent) 10%,var(--accent2) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.typer{font:500 clamp(15px,1.8vw,18px) var(--mono);color:var(--muted);margin-top:22px;min-height:1.6em}
-.typer .t{color:var(--ink)} .typer .caret{display:inline-block;width:9px;height:1.1em;vertical-align:-3px;background:var(--accent);margin-left:2px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.lede{font-size:17px;color:var(--muted);max-width:56ch;margin:16px 0 0}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.btn{position:relative;display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;font:500 15px var(--body);text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--panel);cursor:pointer;overflow:hidden;transition:transform .2s,border-color .2s}
-.btn:hover{transform:translateY(-2px);border-color:var(--accent)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#0a0e17;font-weight:600}
-.btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:shine 4s 1.5s infinite}
-@keyframes shine{30%,100%{transform:translateX(120%)}}
-.btn svg{width:16px;height:16px}
-
-.map{position:relative;border:1px solid var(--line);border-radius:18px;background:radial-gradient(circle at 30% 20%,var(--glow),transparent 60%),var(--bg2);overflow:hidden;aspect-ratio:1.15/1;max-width:100%}
-.map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.map .cap{position:absolute;left:14px;bottom:12px;font:400 11px var(--mono);color:var(--muted);letter-spacing:.06em}
-.map .cap span{color:var(--accent2)}
-
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-block:8px 64px}
-.fact{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg2);transition:border-color .2s,transform .2s}
-.fact:hover{border-color:var(--accent);transform:translateY(-3px)}
-.fact strong{display:block;font:800 30px/1.1 var(--display)}
-.fact span{font-size:14px;color:var(--muted)}
-
-/* sections */
-section{padding-block:72px;border-top:1px solid var(--line)}
-.sec-head{display:grid;gap:12px;margin-bottom:36px;max-width:68ch}
-.sec-head h2{font-size:clamp(30px,4.4vw,46px);font-weight:800}
-.sec-head p{margin:0;color:var(--muted)}
-
-/* reveal: visible at rest, slides in when JS is on */
-.js .reveal{transform:translateY(22px);opacity:.5;transition:transform .7s cubic-bezier(.2,.7,.2,1),opacity .7s}
-.js .reveal.in{transform:none;opacity:1}
-
-/* work switcher */
-.switch{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}
-.tabs{display:grid;gap:8px;position:sticky;top:88px}
-.tab{all:unset;cursor:pointer;display:grid;gap:2px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);transition:background .2s,border-color .2s,transform .2s}
-.tab:hover{transform:translateX(4px);border-color:var(--accent)}
-.tab b{font:700 17px var(--display)}
-.tab small{font:400 12px var(--mono);color:var(--muted)}
-.tab[aria-selected="true"]{background:var(--panel);border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
-.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.panel{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:clamp(20px,3vw,36px);min-width:0}
-.panel[hidden]{display:none}
-.panel.show{animation:panelIn .45s cubic-bezier(.2,.7,.2,1)}
-@keyframes panelIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.panel .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font:400 13px var(--mono);color:var(--muted);margin-bottom:14px}
-.panel .meta span::before{content:"▸ ";color:var(--accent2)}
-.panel h3{font-size:clamp(26px,3.4vw,36px);font-weight:800}
-.panel .sub{color:var(--muted);margin:8px 0 0;max-width:62ch}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;margin-top:26px}
-.panel h4{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
-.panel p{margin:0}
-.panel ul{margin:0;padding-left:18px} .panel li{margin-block:6px}
-.panel li b{color:var(--ink)}
-.outcome{margin-top:24px;margin-bottom:4px;padding:14px 16px;border-radius:12px;background:linear-gradient(90deg,rgba(124,147,255,.14),rgba(255,180,84,.08));border:1px solid var(--line)}
-.outcome b{color:var(--accent2)}
-
-/* animated pipeline */
-.pipe{display:flex;align-items:center;gap:0;margin-top:26px;overflow-x:auto;padding-block:6px 10px}
-.pipe .n{flex:none;font:500 12.5px var(--mono);padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);white-space:nowrap;animation:lit 3.2s infinite;animation-delay:calc(var(--i)*.45s)}
-.pipe .e{flex:none;position:relative;width:38px;height:2px;background:var(--line);overflow:hidden}
-.pipe .e::after{content:"";position:absolute;top:0;left:-10px;width:10px;height:2px;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:pkt 3.2s infinite linear;animation-delay:calc(var(--i)*.45s)}
-@keyframes pkt{0%{left:-10px}14%{left:100%}100%{left:100%}}
-@keyframes lit{0%,100%{border-color:var(--line);color:var(--ink)}8%{border-color:var(--accent);color:var(--accent);box-shadow:0 0 14px var(--glow)}20%{border-color:var(--line);box-shadow:none}}
-
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 0;padding:0}
-.chips li{list-style:none;font:400 12px var(--mono);padding:4px 9px;border-radius:6px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
-
-/* AI cards with cursor spotlight */
-.ai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.card{--mx:50%;--my:50%;position:relative;border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--bg2);display:flex;flex-direction:column;gap:10px;min-width:0;overflow:hidden;transition:transform .25s,border-color .25s}
-.card::before{content:"";position:absolute;inset:0;background:radial-gradient(360px circle at var(--mx) var(--my),rgba(124,147,255,.16),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
-.card:hover{transform:translateY(-4px);border-color:var(--accent)} .card:hover::before{opacity:1}
-.card > *{position:relative}
-.card h3{font-size:22px;font-weight:700}
-.card p{margin:0;color:var(--muted);font-size:15px}
-.card .pipe{margin-top:6px}
-.card .chips{margin-top:auto;padding-top:8px}
-.demo{display:inline-flex;align-items:center;gap:8px;font:500 14px var(--body);text-decoration:none}
-.demo i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#0a0e17;font-style:normal;font-size:10px;transition:transform .2s}
-.demo:hover i{transform:scale(1.15)}
-
-/* skills explorer */
-.skills{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
-.groups{display:grid;gap:18px}
-.groups h3{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
-.sk{display:flex;flex-wrap:wrap;gap:8px}
-.sk button{all:unset;cursor:pointer;font:500 14px var(--body);padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);transition:all .18s}
-.sk button:hover{border-color:var(--accent);transform:translateY(-2px)}
-.sk button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#0a0e17}
-.sk button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.used{position:sticky;top:88px;border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--panel);min-width:0}
-.used h3{font-size:24px;font-weight:800;margin:6px 0 12px}
-.used ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.used li{padding:10px 12px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);font-size:15px;animation:panelIn .35s both;animation-delay:calc(var(--i)*60ms)}
-.used li small{display:block;color:var(--muted);font:400 12px var(--mono)}
-
-/* timeline */
-.tl{position:relative;display:grid;gap:26px;padding-left:28px}
-.tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent2),var(--line))}
-.tl .it{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px}
-.tl .it::before{content:"";position:absolute;left:-28px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
-.tl .when{font:400 13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
-.tl h3{font:600 17px var(--body)}
-.tl p{margin:4px 0 0;color:var(--muted);font-size:15px;max-width:66ch}
-
+/* demos */
+.demo{position:relative;height:120px;margin-top:12px}
+.demo canvas{width:100%;height:100%;display:block}
+/* kanban */
+.kb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;height:100%}
+.kb .col{background:#f0f1ec;border-radius:10px;padding:18px 5px 5px;position:relative;font:500 9px var(--mono);color:var(--muted)}
+.kb .col::before{content:attr(data-n);position:absolute;top:4px;left:7px}
+.kb .card{position:absolute;left:5px;right:5px;height:20px;border-radius:6px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:0 6px;font:500 9px var(--mono);color:var(--ink);transition:transform .9s cubic-bezier(.6,0,.2,1)}
+.kb .card i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+/* n8n */
+.flow svg{width:100%;height:100%}
+.flow .ln{stroke:#ffffff40;stroke-width:2;fill:none}
+.flow .pk{fill:var(--lime)}
+.flow rect{fill:#ffffff1f;stroke:#ffffff55}
+.flow text{fill:#fff;font:500 10px var(--mono)}
+/* denaio */
+.cardflip{width:150px;height:92px;perspective:600px;margin:10px auto 0}
+.cardflip .cf{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:flip 6s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes flip{0%,40%{transform:rotateY(0)}50%,90%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.cf div{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:10px;font:500 10px var(--mono);color:#fff}
+.cf .fr{background:linear-gradient(135deg,var(--sky),var(--violet))}
+.cf .bk{background:var(--ink);transform:rotateY(180deg)}
+.lim{height:6px;border-radius:3px;background:#ffffff30;margin-top:8px;overflow:hidden}
+.lim i{display:block;height:100%;width:65%;background:var(--lime);animation:lim 3s ease-in-out infinite alternate}
+@keyframes lim{from{width:20%}}
+/* stats */
+.ring{display:flex;align-items:center;gap:16px;margin-top:10px}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .bgc{stroke:#ffffff22}.ring .fg{stroke:var(--lime);stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;animation:ring 2s .5s cubic-bezier(.2,.9,.1,1) forwards}
+@keyframes ring{to{stroke-dashoffset:30}}
+.ring b{font:900 54px/1 var(--disp)}
+/* skills */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chips span{font:600 13px var(--body);padding:7px 12px;border-radius:999px;background:#f0f1ec;border:1px solid var(--line);transition:transform .25s cubic-bezier(.2,.9,.1,1),background .2s;display:inline-block}
+.chips span:hover{background:var(--lime)}
+/* time */
+.clock{font:800 46px/1 var(--disp);letter-spacing:-.02em;margin-top:14px;font-variant-numeric:tabular-nums}
+.clock small{font:500 13px var(--body);color:var(--muted);display:block;margin-top:6px;letter-spacing:0}
+/* xp */
+.xp{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.xp li{display:grid;grid-template-columns:86px 1fr;gap:10px;font-size:14px}
+.xp li span{font:500 12px var(--mono);color:var(--muted);padding-top:2px}
+.xp b{display:block;font:700 15px var(--disp)}
 /* contact */
-.contact{text-align:left;display:grid;gap:20px;padding-block:88px}
-.contact h2{font-size:clamp(36px,6.5vw,72px);font-weight:800;line-height:1.02;max-width:16ch}
-.contact h2 span{color:var(--accent)}
-.email{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.email code{font:500 clamp(16px,2.4vw,22px) var(--mono);user-select:all;word-break:break-all;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;background:var(--bg2)}
-footer{padding-block:28px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.contact{grid-column:1/-1;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.contact h2{font:900 clamp(30px,4vw,52px)/1 var(--disp);letter-spacing:-.03em;margin:4px 0 0}
+.mail{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mail code{font:500 15px var(--mono);padding:10px 14px;border-radius:12px;background:#ffffff1a;user-select:all;word-break:break-all}
+.vi .btn{border-color:#fff;color:#fff}.vi .btn.pri{background:#fff;color:var(--violet)}
 
-@media (max-width:860px){
-  .hero{grid-template-columns:minmax(0,1fr);padding-top:36px}
-  .map{aspect-ratio:1.35/1}
-  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .fact strong{font-size:22px}
-  .fact{padding:14px}
-  .switch,.skills{grid-template-columns:minmax(0,1fr)}
-  .tabs{position:static;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);overflow-x:auto;padding-bottom:4px}
-  .used{position:static}
-  .cols,.ai{grid-template-columns:minmax(0,1fr)}
-  .tl .it{grid-template-columns:minmax(0,1fr);gap:2px}
-  nav ul{gap:14px}
-}
-@media (max-width:520px){ nav ul{display:none} }
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  html{scroll-behavior:auto}
-  .js .reveal{transform:none;opacity:1}
-}
+/* spans */
+.w2{grid-column:span 2}
+dialog{border:0;border-radius:28px;padding:0;max-width:min(620px,92vw);width:100%;background:var(--tile);color:var(--ink)}
+dialog::backdrop{background:#16171acc;backdrop-filter:blur(4px)}
+dialog[open]{animation:pop .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.dlg{padding:28px}
+.dlg h3{font:900 32px/1.05 var(--disp);margin:8px 0 10px;letter-spacing:-.02em}
+.dlg ul{padding-left:18px;margin:12px 0}
+.dlg li{margin-bottom:6px}
+.dlg li::marker{color:var(--violet)}
+.dlg .out{font-weight:600}
+.dlg .x{position:absolute;right:16px;top:16px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--tile);cursor:pointer;font-size:18px;color:var(--ink)}
+.dlg img{width:100%;border-radius:18px;display:block}
+
+@media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.grid{grid-template-columns:1fr}.intro,.w2{grid-column:auto}.intro{grid-row:auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ring .fg{stroke-dashoffset:30}}
+
+.top{justify-content:space-between;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:14px}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font:500 12px var(--mono);align-self:flex-start}
+.lang a{padding:6px 11px;color:var(--muted);text-decoration:none}
+.lang a:hover{color:var(--ink)}
+.lang a[aria-current="true"]{background:var(--ink);color:#fff}
+.vi .btn.ghost{background:transparent;color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
-
-
-<div class="bg-grid" aria-hidden="true"></div>
-<dialog id="photo-dlg" aria-label="Foto von Syed Salman Haider Kazmi">
-  <img src="salman-kazmi-large.jpg" alt="Syed Salman Haider Kazmi" width="600" height="600">
-  <button class="dlg-close" type="button" aria-label="Schließen">×</button>
-</dialog>
-
-<nav id="nav">
-  <div class="wrap">
-    <a class="mark" href="#top"><img src="salman-kazmi.jpg" alt="" width="34" height="34">Salman Kazmi</a>
-    <div class="navr">
-    <ul>
-      <li><a href="#work">Projekte</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#experience">Werdegang</a></li>
-      <li><a href="#contact">Kontakt</a></li>
-    </ul>
-    <div class="lang" aria-label="Language / Sprache"><a href="./" hreflang="de" lang="de" aria-current="true">DE</a><a href="en/" hreflang="en" lang="en">EN</a></div>
-    </div>
-  </div>
-</nav>
-
-<div class="wrap" id="top">
-  <header class="hero">
+<main class="grid">
+  <section class="t intro" style="--i:0">
+    <div class="top"><div class="who"><button type="button" id="ph-btn" style="all:unset;cursor:zoom-in;display:block;border-radius:22px" aria-label="Foto vergrößern"><img id="ph" src="/salman-kazmi.jpg" alt="Porträt von Syed Salman Haider Kazmi" width="78" height="78"></button><div><div style="font:800 18px var(--disp)">Salman Kazmi</div><span class="avail"><b></b>Offen für Festanstellung</span></div></div><nav class="lang" aria-label="Sprache / Language"><a href="/" hreflang="de" lang="de" aria-current="true">DE</a><a href="/en/" hreflang="en" lang="en">EN</a></nav></div>
     <div>
-      <div class="who"><button class="avatar" id="photo-open" type="button" aria-label="Foto vergrößern"><img src="salman-kazmi.jpg" alt="Porträt von Syed Salman Haider Kazmi" width="180" height="180"></button><span class="status"><b></b>Offen für Festanstellung · Nürnberg</span></div>
-      <h1>Ich baue Web-Apps, <span class="grad">die Unternehmen antreiben.</span></h1>
-      <div class="typer" aria-live="off">&gt; aktuell im Einsatz: <span class="t" id="typer">React-Portale</span><span class="caret" aria-hidden="true"></span></div>
-      <p class="lede">Ich bin Syed Salman Haider Kazmi, Full-Stack Entwickler mit 7 Jahren Erfahrung. Ich entwickle Produkte vom Datenmodell bis zum letzten Pixel: React- und TypeScript-Frontends, Django- und Node.js-APIs, n8n-Automatisierungen und KI-Agenten.</p>
-      <div class="cta">
-        <a class="btn primary" href="#work">Meine Projekte</a>
-        <a class="btn" href="Kazmi_Lebenslauf_FullStack_DE.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>Lebenslauf (PDF)</a>
-        <a class="btn" href="https://www.linkedin.com/in/syed-salman-haider-kazmi-921bb0a6/" target="_blank" rel="noopener">LinkedIn</a>
-      </div>
+      <h1>Von der<br><span class="rot">Idee</span> zur<br>Produktion.</h1>
+      <p class="lead" style="margin-top:14px">Full-Stack Entwickler mit 7 Jahren Erfahrung, zuletzt Tech Lead in Nürnberg. Jede Kachel unten zeigt live, was das Produkt tut. Klicken Sie für die ganze Geschichte.</p>
     </div>
-    <div class="map" aria-label="Animiertes Diagramm eines Systems, wie ich es baue: Portale sprechen mit einer Django-API, die mit PostgreSQL, einem LLM-Agenten und n8n-Automatisierungen verbunden ist.">
-      <canvas id="map"></canvas>
-      <div class="cap">LIVE-SYSTEMKARTE · <span>mit der Maus erkunden</span></div>
-    </div>
-  </header>
-
-  <div class="facts">
-    <div class="fact reveal"><strong>7 Jahre</strong><span>produktive Web-Apps entwickelt</span></div>
-    <div class="fact reveal"><strong>Tech Lead</strong><span>neues B2B-Kundenportal</span></div>
-    <div class="fact reveal"><strong>Multi-Rollen</strong><span>Portalplattform mit RBAC</span></div>
-    <div class="fact reveal"><strong>CE Klasse I</strong><span>Medizin-App, die ich geleitet habe</span></div>
-  </div>
-
-  <section id="work">
-    <div class="sec-head reveal">
-      <span class="label">Ausgewählte Projekte</span>
-      <h2>Fallstudien</h2>
-      <p>Der Code gehört meinen Arbeitgebern und Kunden. Statt Repos zeige ich daher die Geschichte dahinter: das Problem, meine Rolle und wie das System funktioniert. Gerne gehe ich in einem Gespräch tiefer ins Detail.</p>
-    </div>
-
-    <div class="switch reveal">
-      <div class="tabs" role="tablist" aria-label="Fallstudien">
-        <button class="tab" role="tab" id="t-oms" aria-controls="p-oms" aria-selected="true"><b>B2B-Handelsplattform</b><small>Elvinci · 2023–2026</small></button>
-        <button class="tab" role="tab" id="t-auto" aria-controls="p-auto" aria-selected="false" tabindex="-1"><b>Workflow-Automatisierung</b><small>Elvinci · n8n</small></button>
-        <button class="tab" role="tab" id="t-kal" aria-controls="p-kal" aria-selected="false" tabindex="-1"><b>Kalanit Rehab</b><small>Drop Solutions · 2021–2022</small></button>
-        <button class="tab" role="tab" id="t-trf" aria-controls="p-trf" aria-selected="false" tabindex="-1"><b>Trainify Tennis</b><small>Freelance · Sport-KI-App</small></button>
-        <button class="tab" role="tab" id="t-den" aria-controls="p-den" aria-selected="false" tabindex="-1"><b>Denaio</b><small>Alfabolt · Fintech</small></button>
-      </div>
-
-      <div>
-        <article class="panel show" role="tabpanel" id="p-oms" aria-labelledby="t-oms">
-          <div class="meta"><span>Elvinci.de GmbH, Nürnberg</span><span>Tech Lead, Full Stack</span><span>B2B-Retourenhandel</span></div>
-          <h3>B2B-Handelsplattform für Retouren</h3>
-          <p class="sub">Ein Multi-Rollen-Order-Management-System für den Ein- und Verkauf von Kundenretouren (Weiße Ware und Elektronik) im Großhandel.</p>
-          <div class="cols">
-            <div><h4>Problem</h4><p>Vertrieb, Backoffice, Lager, Lieferanten und Käufer arbeiteten an denselben Aufträgen, aber mit getrennten Tools und manuellen Übergaben. Das Unternehmen brauchte ein System mit der passenden Ansicht und den richtigen Rechten für jede Gruppe.</p></div>
-            <div><h4>Was ich gebaut habe</h4><ul>
-              <li>Konzeption einer <b>Multi-Rollen-Portalplattform</b> in React und TypeScript: Admin, Vertrieb, Backoffice, Lieferanten, Käufer und Lager erhalten jeweils einen eigenen Arbeitsbereich mit granularem RBAC.</li>
-              <li>Entwicklung und Erweiterung der <b>Django REST APIs</b> dahinter, inklusive automatisierter B2B-Rechnungsstellung, auf PostgreSQL.</li>
-              <li>Verantwortung für das Backlog und Priorisierung der Sprints nach Business-Impact.</li>
-              <li>Aufbau von <b>CI/CD mit GitHub Actions und Docker</b> von Dev bis Produktion, inklusive Server-Deployment.</li>
-              <li>Mentoring eines Junior-Entwicklers durch Code-Reviews und KI-gestützte Entwicklung.</li>
-            </ul></div>
-          </div>
-          <div class="pipe" aria-label="Systemablauf"><span class="n" style="--i:0">React-Portale</span><span class="e" style="--i:0"></span><span class="n" style="--i:1">RBAC</span><span class="e" style="--i:1"></span><span class="n" style="--i:2">Django REST API</span><span class="e" style="--i:2"></span><span class="n" style="--i:3">PostgreSQL</span><span class="e" style="--i:3"></span><span class="n" style="--i:4">Rechnungen · Celery</span></div>
-          <div class="outcome"><b>Ergebnis:</b> eine Plattform für den gesamten Auftragsprozess, vom Wareneingang bis zur Rechnung, statt getrennter Tools und manueller Übergaben.</div>
-          <ul class="chips"><li>React</li><li>TypeScript</li><li>Django REST Framework</li><li>PostgreSQL</li><li>Celery</li><li>Docker</li><li>GitHub Actions</li><li>nginx</li></ul>
-        </article>
-
-        <article class="panel" role="tabpanel" id="p-auto" aria-labelledby="t-auto" hidden>
-          <div class="meta"><span>Elvinci.de GmbH</span><span>Konzipiert und umgesetzt</span><span>Interne Prozesse</span></div>
-          <h3>Teamübergreifende Workflow-Automatisierung</h3>
-          <p class="sub">n8n-Pipelines, die MS Teams, Jira, E-Mail und die Auftragsdatenbank verbinden.</p>
-          <div class="cols">
-            <div><h4>Problem</h4><p>Fehlermeldungen und Lieferdateien kamen über Chats und Postfächer an. Sie wurden von Hand in Jira oder die Datenbank übertragen, was langsam war und leicht übersehen wurde.</p></div>
-            <div><h4>Was ich gebaut habe</h4><ul>
-              <li><b>Fehlermeldungen:</b> erkennt Meldungen in MS Teams, erstellt ein Jira-Ticket mit der passenden Priorität und benachrichtigt die zuständige Abteilung.</li>
-              <li><b>Lieferungen:</b> übernimmt XLSX-Dateien von Lieferanten aus E-Mail oder Teams, bereinigt die Daten, schreibt sie in die Datenbank und löst eine Schadensprüfung aus.</li>
-            </ul></div>
-          </div>
-          <div class="pipe" aria-label="Ablauf"><span class="n" style="--i:0">Teams / E-Mail</span><span class="e" style="--i:0"></span><span class="n" style="--i:1">n8n</span><span class="e" style="--i:1"></span><span class="n" style="--i:2">auswerten &amp; priorisieren</span><span class="e" style="--i:2"></span><span class="n" style="--i:3">Jira / PostgreSQL</span><span class="e" style="--i:3"></span><span class="n" style="--i:4">Team benachrichtigen</span></div>
-          <div class="outcome"><b>Ergebnis:</b> manuelle Abstimmungsschritte zwischen Lager, Vertrieb und IT entfallen.</div>
-          <ul class="chips"><li>n8n</li><li>Webhooks</li><li>Jira API</li><li>MS Teams</li><li>PostgreSQL</li><li>Celery</li></ul>
-        </article>
-
-        <article class="panel" role="tabpanel" id="p-kal" aria-labelledby="t-kal" hidden>
-          <div class="meta"><span>Drop Solutions, Italien</span><span>Technische Leitung</span><span>Medizinprodukt-Software</span></div>
-          <h3>Kalanit Rehab</h3>
-          <p class="sub">Eine CE-zertifizierte Medizinprodukt-App der Klasse I (iOS und Android) für die Rücken- und Nackenreha, vertrieben von Chiesi Italia.</p>
-          <div class="cols">
-            <div><h4>Problem</h4><p>Patienten, die zu Hause trainieren, erhalten kein Feedback zu ihrer Ausführung, und Ärzte sehen zwischen den Terminen nicht, wie die Therapie verläuft.</p></div>
-            <div><h4>Was ich gebaut habe</h4><ul>
-              <li>Die zentrale Engine für <b>Echtzeit-Ganzkörper-Posenerkennung</b> mit TensorFlow.js und MediaPipe, mit sofortigem Korrektur-Feedback.</li>
-              <li>Ein klinisches Dashboard mit Arzt-Patienten-Verbindung, Tagebuch, VAS-Schmerzskala und Fortschrittsverfolgung, auf einer <b>Node.js REST API</b> mit React-Native-Frontend.</li>
-              <li>Ein wiederverwendbares Komponentensystem mit Storybook und Material UI.</li>
-            </ul></div>
-          </div>
-          <div class="pipe" aria-label="Systemablauf"><span class="n" style="--i:0">Kamera</span><span class="e" style="--i:0"></span><span class="n" style="--i:1">MediaPipe-Pose</span><span class="e" style="--i:1"></span><span class="n" style="--i:2">Haltungscheck</span><span class="e" style="--i:2"></span><span class="n" style="--i:3">Live-Feedback</span><span class="e" style="--i:3"></span><span class="n" style="--i:4">Arzt-Dashboard</span></div>
-          <div class="outcome"><b>Ergebnis:</b> CE-zertifiziertes Medizinprodukt mit ministerieller Zulassung (2023). Zugleich meine Masterarbeit an der Sapienza-Universität Rom.</div>
-          <ul class="chips"><li>React Native</li><li>Expo</li><li>TensorFlow.js</li><li>MediaPipe</li><li>Node.js</li><li>Storybook</li><li>Material UI</li></ul>
-        </article>
-
-        <article class="panel" role="tabpanel" id="p-trf" aria-labelledby="t-trf" hidden>
-          <div class="meta"><span>Freelance, mit einem Mitgründer</span><span>Mobile Frontend + Posenerkennung</span><span>Sporttechnologie</span></div>
-          <h3>Trainify Tennis</h3>
-          <p class="sub">Eine KI-gestützte App zur Leistungsanalyse für Tennisspieler. Sie analysiert Vorhand, Rückhand und Aufschlag per Video und zeigt, wie man sich verbessert. <a href="https://trainifytennis.com/" target="_blank" rel="noopener">trainifytennis.com</a></p>
-          <div class="cols">
-            <div><h4>Problem</h4><p>Wer ohne Trainer übt, sieht nicht, was am eigenen Schlag falsch ist: Griff, Vorbereitung, Schwungbahn, Treffpunkt und Ausschwung passieren in weniger als einer Sekunde.</p></div>
-            <div><h4>Was ich gebaut habe</h4><ul>
-              <li>Aufbau des <b>React-Native-Frontends</b> für <b>iOS und Android</b>.</li>
-              <li>Entwicklung der <b>Ganzkörper-Posenerkennung</b>, die den Körper des Spielers während des Schlags verfolgt.</li>
-              <li>Umsetzung des <b>Armbewegungs-Vergleichs</b>, der die Bewegung mit der Referenztechnik abgleicht und Abweichungen markiert.</li>
-            </ul></div>
-          </div>
-          <div class="pipe" aria-label="Systemablauf"><span class="n" style="--i:0">Handykamera</span><span class="e" style="--i:0"></span><span class="n" style="--i:1">Posenerkennung</span><span class="e" style="--i:1"></span><span class="n" style="--i:2">Armbewegung</span><span class="e" style="--i:2"></span><span class="n" style="--i:3">Vergleich mit Referenz</span><span class="e" style="--i:3"></span><span class="n" style="--i:4">Feedback</span></div>
-          <div class="outcome"><b>Ergebnis:</b> ein Live-Produkt, im Abo erhältlich auf trainifytennis.com.</div>
-          <ul class="chips"><li>React Native</li><li>iOS</li><li>Android</li><li>Posenerkennung</li><li>Computer Vision</li></ul>
-        </article>
-
-        <article class="panel" role="tabpanel" id="p-den" aria-labelledby="t-den" hidden>
-          <div class="meta"><span>Alfabolt</span><span>Projektleitung End-to-End</span><span>Fintech für Familien, Italien</span></div>
-          <h3>Denaio</h3>
-          <p class="sub">Eine Plattform für Finanzbildung und Ausgabenverwaltung für Kinder, mit kontrollierten Prepaid-Karten und elterlicher Aufsicht.</p>
-          <div class="cols">
-            <div><h4>Meine Rolle</h4><p>Definition von Anforderungen und Architektur sowie Verantwortung für die Kommunikation mit Stakeholdern.</p></div>
-            <div><h4>Was ich gebaut habe</h4><ul>
-              <li>Das <b>Node.js-Backend</b>.</li>
-              <li>Zahlungen mit <b>Stripe und PayPal</b>, End-to-End getestet mit der PayPal-Sandbox.</li>
-            </ul></div>
-          </div>
-          <div class="pipe" aria-label="Systemablauf"><span class="n" style="--i:0">Eltern-App</span><span class="e" style="--i:0"></span><span class="n" style="--i:1">Node.js API</span><span class="e" style="--i:1"></span><span class="n" style="--i:2">Stripe / PayPal</span><span class="e" style="--i:2"></span><span class="n" style="--i:3">Kartenlimits</span></div>
-          <ul class="chips"><li>React</li><li>Node.js</li><li>Stripe</li><li>PayPal</li></ul>
-        </article>
-      </div>
-    </div>
+    <div class="row"><a class="btn pri" href="#kontakt">Kontakt aufnehmen</a><a class="btn" href="/Kazmi_Lebenslauf_FullStack_DE.pdf">Lebenslauf DE (PDF)</a><a class="btn" href="/Kazmi_CV_FullStack_EN.pdf">CV English (PDF)</a><a class="btn" href="https://www.linkedin.com/in/syed-salman-haider-kazmi-921bb0a6/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
   </section>
 
-  <section id="ai" hidden>
-    <div class="sec-head reveal">
-      <span class="label">AI &amp; ML</span>
-      <h2>AI products I built</h2>
-      <p>Agentic and retrieval-based systems, from data ingestion to the interface people use.</p>
-    </div>
-    <div class="ai">
-      <article class="card reveal">
-        <span class="label">Multi-agent RAG</span>
-        <h3>Nuclear knowledge assistant</h3>
-        <p>Answers plain-language questions over large sets of nuclear industry documents, with source citations.</p>
-        <div class="pipe"><span class="n" style="--i:0">query formulator</span><span class="e" style="--i:0"></span><span class="n" style="--i:1">retriever</span><span class="e" style="--i:1"></span><span class="n" style="--i:2">Pinecone</span><span class="e" style="--i:2"></span><span class="n" style="--i:3">composer</span></div>
-        <a class="demo" href="https://drive.google.com/file/d/109fYWRDVCk5TOZUew2x85b7uYZdnm-Q-/view" target="_blank" rel="noopener"><i>▶</i>Watch demo</a>
-        <ul class="chips"><li>LangGraph</li><li>Claude 3.5 Sonnet</li><li>AWS Bedrock</li><li>Pinecone</li><li>Streamlit</li></ul>
-      </article>
-      <article class="card reveal">
-        <span class="label">Agent pipeline</span>
-        <h3>AI medical writer</h3>
-        <p>Drafts clinical study report sections from trial summaries, backed by evidence from PubMed and ClinicalTrials.gov.</p>
-        <div class="pipe"><span class="n" style="--i:0">planner</span><span class="e" style="--i:0"></span><span class="n" style="--i:1">researcher</span><span class="e" style="--i:1"></span><span class="n" style="--i:2">FAISS</span><span class="e" style="--i:2"></span><span class="n" style="--i:3">writer</span></div>
-        <a class="demo" href="https://drive.google.com/file/d/14v1exC7l4GggjVXx8IJXMSf5Pk-IlgT2/view" target="_blank" rel="noopener"><i>▶</i>Watch demo</a>
-        <ul class="chips"><li>LangChain</li><li>OpenAI API</li><li>FastAPI</li><li>FAISS</li><li>Python</li></ul>
-      </article>
-      <article class="card reveal">
-        <span class="label">Full stack + vision</span>
-        <h3>AI campaign creation portal</h3>
-        <p>Guided portal for booking marketing insert campaigns: OCR and a vision LLM classify uploads, rules check availability, Stripe handles payment.</p>
-        <div class="pipe"><span class="n" style="--i:0">upload</span><span class="e" style="--i:0"></span><span class="n" style="--i:1">OCR + vision LLM</span><span class="e" style="--i:1"></span><span class="n" style="--i:2">rules</span><span class="e" style="--i:2"></span><span class="n" style="--i:3">Stripe</span></div>
-        <a class="demo" href="https://drive.google.com/file/d/1Wxs6i7tEE10CGOW1JAwz1BYnW2dqGjiK/view" target="_blank" rel="noopener"><i>▶</i>Watch demo</a>
-        <ul class="chips"><li>Flask</li><li>PostgreSQL</li><li>Google Cloud Storage</li><li>JWT + OTP</li><li>Stripe</li></ul>
-      </article>
-      <article class="card reveal">
-        <span class="label">Data pipeline</span>
-        <h3>UK property auction pipeline</h3>
-        <p>Scrapes major UK auction platforms, merges listings with sold prices and flags properties offered below market value.</p>
-        <div class="pipe"><span class="n" style="--i:0">scrapers</span><span class="e" style="--i:0"></span><span class="n" style="--i:1">clean &amp; merge</span><span class="e" style="--i:1"></span><span class="n" style="--i:2">BMV %</span><span class="e" style="--i:2"></span><span class="n" style="--i:3">enrich</span></div>
-        <a class="demo" href="https://drive.google.com/file/d/1dNKMC6QNQq86_7c9WnglxuURt1cevzxP/view" target="_blank" rel="noopener"><i>▶</i>Watch demo</a>
-        <ul class="chips"><li>Python</li><li>Selenium</li><li>pandas</li><li>PostgreSQL</li><li>OAuth 2.0</li></ul>
-      </article>
-    </div>
+  <article class="t click w2" style="--i:1" data-p="0" tabindex="0" role="button" aria-label="B2B-Handelsplattform, Details öffnen">
+    <div class="k"><span>Elvinci · Tech Lead</span><span>2023–26</span></div><h3>B2B-Handelsplattform</h3><p>Multi-Rollen-Portale für Kundenretouren.</p>
+    <div class="demo"><div class="kb" id="kb"><div class="col" data-n="EINGANG"></div><div class="col" data-n="LAGER"></div><div class="col" data-n="RECHNUNG"></div></div></div>
+    <span class="open" aria-hidden="true">→</span>
+  </article>
+
+  <article class="t click dk" style="--i:2" data-p="1" tabindex="0" role="button" aria-label="Workflow-Automatisierung, Details öffnen">
+    <div class="k"><span>n8n</span><span>live</span></div><h3>Workflow-Automatisierung</h3>
+    <div class="demo flow"><svg viewBox="0 0 220 110" aria-hidden="true">
+      <path id="f1" class="ln" d="M40 30 C 80 30, 80 55, 110 55"/><path id="f2" class="ln" d="M40 80 C 80 80, 80 55, 110 55"/><path id="f3" class="ln" d="M110 55 C 140 55, 150 30, 180 30"/><path id="f4" class="ln" d="M110 55 C 140 55, 150 80, 180 80"/>
+      <rect x="6" y="20" width="44" height="20" rx="6"/><text x="12" y="34">Teams</text><rect x="6" y="70" width="44" height="20" rx="6"/><text x="12" y="84">Mail</text>
+      <rect x="90" y="44" width="40" height="22" rx="6"/><text x="99" y="59">n8n</text>
+      <rect x="170" y="20" width="44" height="20" rx="6"/><text x="178" y="34">Jira</text><rect x="170" y="70" width="44" height="20" rx="6"/><text x="179" y="84">DB</text>
+      <circle class="pk" r="4" id="k1"/><circle class="pk" r="4" id="k2"/><circle class="pk" r="4" id="k3"/><circle class="pk" r="4" id="k4"/>
+    </svg></div>
+    <span class="open" aria-hidden="true">→</span>
+  </article>
+
+  <article class="t click" style="--i:3" data-p="2" tabindex="0" role="button" aria-label="Kalanit Rehab, Details öffnen">
+    <div class="k"><span>CE Klasse I</span><span id="kal-s">Haltung ✓</span></div><h3>Kalanit Rehab</h3>
+    <div class="demo"><canvas id="cv-kal" aria-hidden="true"></canvas></div>
+    <span class="open" aria-hidden="true">→</span>
+  </article>
+
+  <article class="t click li" style="--i:4" data-p="3" tabindex="0" role="button" aria-label="Trainify Tennis, Details öffnen">
+    <div class="k"><span>Freelance · Sport-KI</span><span id="trf-s">Treffer 92 %</span></div><h3>Trainify Tennis</h3>
+    <div class="demo"><canvas id="cv-trf" aria-hidden="true"></canvas></div>
+    <span class="open" aria-hidden="true">→</span>
+  </article>
+
+  <article class="t click" style="--i:5" data-p="4" tabindex="0" role="button" aria-label="Denaio, Details öffnen">
+    <div class="k"><span>Alfabolt · Fintech</span></div><h3>Denaio</h3>
+    <div class="cardflip"><div class="cf"><div class="fr">DENAIO KIDS<br><br>•••• 4021<div class="lim"><i></i></div></div><div class="bk">Eltern-App<br>Limit: 20 €/Woche<br>Stripe · PayPal</div></div></div>
+    <span class="open" aria-hidden="true">→</span>
+  </article>
+
+  <section class="t dk" style="--i:6"><div class="k"><span>Erfahrung</span></div>
+    <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42"/></svg><div><b>7</b><p>Jahre produktive Web-Apps</p></div></div>
   </section>
 
-  <section id="skills">
-    <div class="sec-head reveal">
-      <span class="label">Werkzeugkasten</span>
-      <h2>Skill wählen und sehen, wo ich ihn eingesetzt habe</h2>
-    </div>
-    <div class="skills reveal">
-      <div class="groups" id="groups"></div>
-      <aside class="used" aria-live="polite">
-        <span class="label">Eingesetzt in</span>
-        <h3 id="used-title">React</h3>
-        <ul id="used-list"></ul>
-      </aside>
-    </div>
+  <section class="t w2" style="--i:7"><div class="k"><span>Werkzeugkasten</span><span>Maus drüber</span></div>
+    <div class="chips" id="chips"><span>React</span><span>TypeScript</span><span>Django REST</span><span>Node.js</span><span>Python</span><span>PostgreSQL</span><span>n8n</span><span>React Native</span><span>Docker</span><span>GitHub Actions</span><span>Celery</span><span>MediaPipe</span><span>TensorFlow.js</span><span>Stripe</span><span>Material UI</span></div>
   </section>
 
-  <section id="experience">
-    <div class="sec-head reveal">
-      <span class="label">Werdegang</span>
-      <h2>Berufserfahrung</h2>
-    </div>
-    <div class="tl">
-      <div class="it reveal"><div class="when">2023 – 2026</div><div><h3>Full-Stack Entwickler · Elvinci.de GmbH, Nürnberg</h3><p>Technische Hauptverantwortung für das neue B2B-Kundenportal. React, Django, CI/CD, DevOps und Prozessautomatisierung.</p></div></div>
-      <div class="it reveal"><div class="when">2021 – 2022</div><div><h3>Full-Stack Entwickler · Drop Solutions, Italien</h3><p>Medizinprodukt-Software. Leitung von Kalanit Rehab von Anfang bis Ende.</p></div></div>
-      <div class="it reveal"><div class="when">2018 – 2021</div><div><h3>Frontend Entwickler · Alfabolt</h3><p>Social- und Fintech-Apps mit React, Echtzeit-Chat über WebSocket, Frontend-Standards und Komponentenbibliotheken.</p></div></div>
-      <div class="it reveal"><div class="when">2020 – 2023</div><div><h3>M.Sc. Informatik · Sapienza-Universität Rom</h3><p>Cloud Computing, verteilte Systeme, KI. Note 103/110.</p></div></div>
-      <div class="it reveal"><div class="when">2014 – 2018</div><div><h3>B.Sc. Informatik · NUST</h3><p>Englisch (C1), Deutsch (B1+), Urdu (Muttersprache).</p></div></div>
-    </div>
+  <section class="t" style="--i:8"><div class="k"><span>Standort</span></div>
+    <div class="clock" id="clock">--:--<small>Nürnberg · offen für Remote in Europa</small></div>
   </section>
 
-  <section id="contact" class="contact">
-    <span class="label">Kontakt</span>
-    <h2>Lassen Sie uns etwas bauen, <span>das zählt.</span></h2>
-    <p class="lede">Offen für Full-Stack- und Frontend-Stellen in Deutschland oder remote in Europa.</p>
-    <div class="email">
-      <code id="email">salmanhaider631@gmail.com</code>
-      <button class="btn" id="copy" type="button">E-Mail kopieren</button>
-    </div>
-    <div class="cta">
-      <a class="btn primary" href="https://www.linkedin.com/in/syed-salman-haider-kazmi-921bb0a6/" target="_blank" rel="noopener">Nachricht auf LinkedIn</a>
-      <a class="btn" href="Kazmi_Lebenslauf_FullStack_DE.pdf" target="_blank" rel="noopener">Lebenslauf (PDF)</a>
-    </div>
+  <section class="t w2" style="--i:9"><div class="k"><span>Werdegang</span></div>
+    <ul class="xp">
+      <li><span>2023–2026</span><div><b>Elvinci.de GmbH, Nürnberg</b>Full-Stack Entwickler, Tech Lead B2B-Portal</div></li>
+      <li><span>2021–2022</span><div><b>Drop Solutions, Italien</b>Full-Stack Entwickler, Leitung Kalanit Rehab</div></li>
+      <li><span>2020–2023</span><div><b>Sapienza-Universität Rom</b>M.Sc. Informatik, 103/110</div></li>
+      <li><span>2018–2021</span><div><b>Alfabolt</b>Frontend Entwickler, Social und Fintech</div></li>
+    </ul>
   </section>
 
-  <footer><span>© 2026 Syed Salman Haider Kazmi</span><span>Nürnberg, Deutschland</span></footer>
-</div>
+  <section class="t vi contact" id="kontakt" style="--i:10"><div class="k"><span>Kontakt</span></div>
+    <h2>Lassen Sie uns etwas bauen, das zählt.</h2>
+    <div class="mail"><code id="mail">salmanhaider631@gmail.com</code><button class="btn pri" id="copy" type="button">E-Mail kopieren</button><a class="btn ghost" href="https://www.linkedin.com/in/syed-salman-haider-kazmi-921bb0a6/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
+  </section>
+</main>
 
-<script src="app.js" defer></script>
+<dialog id="dlg"><div class="dlg"><button class="x" id="x" type="button" aria-label="Schließen">×</button><div id="dc"></div></div></dialog>
 
+<script src="/bento.js" defer></script>
 </body>
 </html>
